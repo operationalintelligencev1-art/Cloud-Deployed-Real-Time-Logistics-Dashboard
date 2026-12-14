@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cloud-Deployed Real-Time Logistics Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#E8EBF0;--surface:#F6F7FA;--ink:#121A2B;--muted:#566077;--line:#CBD2DE;--accent:#B84E00;--on:#fff;--good:#1F7A4D;--warn:#9A6200;--bad:#C0352B;--info:#2459A8;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E131D;--surface:#161D2B;--ink:#E7ECF5;--muted:#93A0B8;--line:#28324A;--accent:#FF9A3D;--on:#1F1100;--good:#4ADE9A;--warn:#F2B54A;--bad:#FF7468;--info:#7CA9F0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E131D;--surface:#161D2B;--ink:#E7ECF5;--muted:#93A0B8;--line:#28324A;--accent:#FF9A3D;--on:#1F1100;--good:#4ADE9A;--warn:#F2B54A;--bad:#FF7468;--info:#7CA9F0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Source Sans 3",system-ui,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 48px}
+h1,h2,h3{font-family:Manrope,"Segoe UI",sans-serif;font-weight:800;line-height:1.12;margin:0}
+h1{font-size:clamp(30px,5.2vw,50px)}h2{font-size:25px;margin-bottom:12px}h3{font-size:17px;margin-bottom:6px}
+.intro{max-width:68ch;color:var(--muted);font-size:18px;margin:14px 0 22px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+button,input,select{font:600 15px "Source Sans 3",sans-serif;color:var(--ink);background:var(--surface);border:1.5px solid var(--ink);border-radius:8px;padding:8px 13px}
+input,select{font-weight:400}button{cursor:pointer}button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--bad);color:#fff;border-color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--muted)}
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:14px}
+.muted{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);margin:14px 0;background:var(--surface);border:1.5px solid var(--line);border-radius:10px}
+.stats div{padding:12px 14px;border-left:1.5px solid var(--line)}.stats div:first-child{border-left:0}
+.stats b{display:block;font:800 26px/1.1 Manrope,sans-serif}.stats span{font-size:14px;color:var(--muted)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.stats div:nth-child(odd){border-left:0}.stats div:nth-child(n+3){border-top:1.5px solid var(--line)}}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+canvas{width:100%;height:auto;display:block;border-radius:8px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}
+.chip{font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:99px;border:1.5px solid var(--line)}
+.track{display:inline-block;width:70px;height:7px;background:var(--line);border-radius:4px;overflow:hidden;vertical-align:middle}.track i{display:block;height:100%;background:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 12px}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tiles div{border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}.tiles b{display:block;font:800 22px/1.1 Manrope,sans-serif}.tiles span{font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+ul.l{list-style:none;margin:6px 0 0;padding:0;font:12.5px ui-monospace,Menlo,Consolas,monospace;max-height:200px;overflow-y:auto}ul.l li{padding:4px 0;border-top:1px solid var(--line);word-break:break-all}
+pre{margin:6px 0;padding:10px;background:var(--bg);border-radius:8px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;max-height:230px}
+.res{padding:10px;border-radius:8px;border:1.5px solid var(--line);margin-top:8px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+svg.arch{width:100%;height:auto}svg.arch rect{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}svg.arch text{fill:var(--ink);font:600 13px "Source Sans 3",sans-serif;text-anchor:middle}svg.arch .s{fill:var(--muted);font-weight:400;font-size:11.5px}svg.arch path{stroke:var(--accent);stroke-width:2;fill:none;marker-end:url(#ah)}svg.arch .strip{fill:var(--bg);stroke-dasharray:5 4}
+section.ov{margin-top:44px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:18px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+ol.steps{margin:0;padding-left:22px}ol.steps li{margin-bottom:10px;padding-left:4px}
+dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0;color:var(--muted)}
+footer{margin-top:36px;font-size:14px;color:var(--muted);max-width:82ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Cloud-Deployed Real-Time Logistics Dashboard</h1>
+<p class="intro">A live operations dashboard served from cloud infrastructure: events flow through API Gateway and Lambda into DynamoDB, and the dashboard reads them back. This page simulates that whole pipeline in your browser so you can see how it behaves under load and failure, and test IAM permissions. The deployable AWS template is provided separately.</p>
+
+<div class="bar">
+<button id="storm" aria-pressed="false" data-act="storm">Weather storm: off</button>
+<button id="lerr" aria-pressed="false" data-act="lerr">Lambda errors: off</button>
+<button id="thr" aria-pressed="false" data-act="thr">Throttle DynamoDB: off</button>
+<button data-act="redrive">Redrive dead-letter queue</button>
+<button class="main" data-act="clear">Clear faults</button>
+<label>Traffic <select id="traf"><option value="0">Normal</option><option value="15">Busy</option><option value="60">Peak sale</option></select></label>
+</div>
+<div class="muted" id="note" role="status" style="margin-bottom:6px">Try “Lambda errors”: events retry, then land in the dead-letter queue, and the map goes stale because fresh updates never reach the database.</div>
+
+<div class="stats">
+<div><b id="s1">0</b><span>In transit</span></div>
+<div><b id="s2">0</b><span>Delayed</span></div>
+<div><b id="s3">0</b><span>Delivered</span></div>
+<div><b id="s4">–</b><span>On-time rate</span></div>
+<div><b id="s5">0 s</b><span>Data freshness</span></div>
+<div><b id="s6">$0</b><span>Est. cost per month</span></div>
+</div>
+
+<div class="grid">
+<div class="panel"><h3>Shipments on the map</h3><div class="muted">Positions come from what is stored in DynamoDB, not from the trucks themselves.</div><canvas id="map" width="1280" height="640"></canvas></div>
+<div class="panel"><h3>Shipments</h3><div class="scroll"><table><thead><tr><th>ID</th><th>Route</th><th>Status</th><th>Progress</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+</div>
+
+<div class="two">
+<div class="panel"><h3>Serverless pipeline</h3>
+<div class="tiles"><div><b id="m1">0</b><span>Lambda invocations</span></div><div><b id="m2">0</b><span>Errors and throttles</span></div><div><b id="m3">0</b><span>Cold starts</span></div><div><b id="m4">0</b><span>Dead-letter queue</span></div></div>
+<div class="muted">Events processed per second</div><canvas id="c1" width="880" height="240"></canvas>
+<div class="muted" style="margin-top:6px">Average Lambda duration (ms). Spikes are cold starts.</div><canvas id="c2" width="880" height="240"></canvas></div>
+<div class="panel"><h3>CloudWatch-style log</h3><ul class="l" id="log"></ul>
+<h3 style="margin-top:14px">Connect to your own API</h3>
+<div class="muted">After you deploy the template, paste its ApiUrl to show your real data. This works when you open the downloaded file from your computer. The online preview blocks outside requests.</div>
+<div class="row" style="margin-top:6px"><input id="api" placeholder="https://abc123.execute-api.eu-west-1.amazonaws.com/Prod" aria-label="API URL" style="flex:1;min-width:200px"><button data-act="live">Connect</button><button data-act="sim">Back to simulation</button></div>
+<div class="muted" id="apimsg"></div></div>
+</div>
+
+<div class="panel" style="margin-top:16px"><h3>IAM permission tester</h3>
+<div class="muted">Each role gets only what it needs (least privilege). Pick a role, an action and a resource to see how AWS would decide: an explicit deny wins, otherwise an allow is needed, otherwise it is denied.</div>
+<div class="grid" style="margin-top:8px"><div><div class="row"><label>Role <select id="iamr"></select></label><label>Action <select id="iama"></select></label><label>Resource <select id="iamx"></select></label></div><div class="res" id="iamres"></div></div><div><pre id="iamp"></pre></div></div></div>
+
+<section class="ov">
+<h2>Architecture</h2>
+<svg class="arch" viewBox="0 0 760 240" role="img" aria-label="Data sources send events to API Gateway, then a Lambda function writes to DynamoDB. A second Lambda reads from DynamoDB through API Gateway to the dashboard hosted on S3 and CloudFront.">
+<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent);stroke:none;marker-end:none"/></marker></defs>
+<rect x="10" y="20" width="160" height="56" rx="8"/><text x="90" y="46">Data sources</text><text class="s" x="90" y="63">trucks, scanners, apps</text>
+<rect x="200" y="20" width="160" height="56" rx="8"/><text x="280" y="46">API Gateway</text><text class="s" x="280" y="63">POST /events</text>
+<rect x="390" y="20" width="160" height="56" rx="8"/><text x="470" y="46">Lambda: ingest</text><text class="s" x="470" y="63">validate and write</text>
+<rect x="580" y="20" width="170" height="56" rx="8"/><text x="665" y="46">DynamoDB</text><text class="s" x="665" y="63">shipments table</text>
+<rect x="580" y="120" width="170" height="56" rx="8"/><text x="665" y="146">Lambda: query</text><text class="s" x="665" y="163">read latest shipments</text>
+<rect x="390" y="120" width="160" height="56" rx="8"/><text x="470" y="146">API Gateway</text><text class="s" x="470" y="163">GET /shipments</text>
+<rect x="200" y="120" width="160" height="56" rx="8"/><text x="280" y="146">Dashboard</text><text class="s" x="280" y="163">S3 and CloudFront</text>
+<rect class="strip" x="10" y="196" width="740" height="34" rx="8"/><text x="380" y="218">IAM roles for every function · CloudWatch logs and alarms · dead-letter queue for failed events</text>
+<path d="M170 48 H198"/><path d="M360 48 H388"/><path d="M550 48 H578"/><path d="M665 76 V118"/><path d="M580 148 H552"/><path d="M390 148 H362"/>
+</svg>
+<div class="cols">
+<div><h2>How it runs</h2>
+<ol class="steps"><li>Data sources send shipment events to API Gateway.</li><li>The ingest Lambda checks each event and writes it to DynamoDB. Failed events retry, then go to a dead-letter queue.</li><li>The dashboard asks API Gateway for the latest shipments and the query Lambda reads them from DynamoDB.</li><li>The dashboard page itself sits in a private S3 bucket, served over HTTPS by CloudFront.</li><li>Each function’s IAM role allows only the exact actions it needs.</li></ol></div>
+<div><h2>Azure equivalents</h2>
+<dl><dt>Lambda</dt><dd>Azure Functions</dd><dt>DynamoDB</dt><dd>Cosmos DB or Table Storage</dd><dt>S3 and CloudFront</dt><dd>Blob Storage static website with Front Door</dd><dt>API Gateway</dt><dd>API Management or Functions HTTP triggers</dd><dt>IAM</dt><dd>Azure RBAC and managed identities</dd></dl></div></div>
+</section>
+<footer>The numbers above come from a browser simulation of the pipeline. Costs use illustrative on-demand prices and will differ in your account. To prove real cloud skills, deploy the included template (<code>logistics-cloud-template.yaml</code>), connect this dashboard to its API, and then delete the stack when you are done so nothing keeps costing money. I have not deployed the template myself.</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const gauss=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*Math.random())},pick=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const hubs=[['Rotterdam',.3,.2],['Hamburg',.5,.12],['Warsaw',.82,.24],['Lyon',.27,.62],['Milan',.52,.74],['Madrid',.09,.84]].map(([n,x,y])=>({n,x,y}));
+const hub=n=>hubs.find(h=>h.n===n)||hubs[0];
+let ships=[],db=new Map(),queue=[],dlq=[],sid=1000,tickN=0,warm=2,calm=0,live=false;
+const F={storm:false,lerr:false,thr:false},M={inv:0,err:0,thr:0,cold:0,ok:0,wcu:0,rcu:0,dur:0,gb:0,delivered:0,onTime:0,lastWrite:Date.now()},T=[],Du=[],logs=[],t0=Date.now();
+const log=(sev,m)=>{logs.unshift('<li><b style="color:var(--'+sev+')">'+new Date().toLocaleTimeString()+'</b> '+m+'</li>');logs.length=Math.min(logs.length,14);$('#log').innerHTML=logs.join('')};
+const note=m=>$('#note').textContent=m;
+function newShip(){const o=pick(hubs),d=pick(hubs.filter(h=>h!==o));return{id:'SHP-'+(++sid),o:o.n,d:d.n,p:0,sp:rnd(.012,.03),st:'Created',delay:0,left:0,cp:0}}
+function emit(s,st){queue.push({id:s.id,o:s.o,d:s.d,p:Math.min(1,s.p),st,delay:s.delay,at:0,wait:0})}
+function truth(){if(ships.length<14&&tickN%3===0){const s=newShip();ships.push(s);emit(s,'Created')}
+ships.forEach(s=>{if(s.st==='Delivered'){s.left--;return}if(s.st==='Created')s.st='In transit';
+if(s.st==='Delayed'){s.delay+=6;s.p+=s.sp*.35;if(--s.left<=0){s.st='In transit';emit(s,'In transit')}}
+else{s.p+=s.sp;if(Math.random()<(F.storm?.04:.004)){s.st='Delayed';s.left=rnd(6,14);emit(s,'Delayed')}}
+if(Math.floor(s.p*10)>s.cp&&s.p<1){s.cp=Math.floor(s.p*10);emit(s,s.st)}
+if(s.p>=1&&s.st!=='Delivered'){s.st='Delivered';s.p=1;s.left=8;emit(s,'Delivered')}});
+ships=ships.filter(s=>s.left>0||s.st!=='Delivered')}
+function process(){const bg=+$('#traf').value,batch=queue.filter(e=>e.wait<=0).length+bg;queue.forEach(e=>{if(e.wait>0)e.wait--});
+const need=Math.ceil(batch/6);let cold=0;if(need>warm){cold=need-warm;warm=need;M.cold+=cold;calm=0}else if(++calm>20&&warm>2){warm--;calm=0}
+const ready=queue.filter(e=>e.wait<=0);queue=queue.filter(e=>e.wait>0);let done=0,durs=[];
+const run=(e,bgEvt)=>{M.inv++;let d=35+Math.abs(gauss())*12+(cold>0?(cold--,rnd(350,700)):0);if(F.thr)d+=rnd(30,90);durs.push(d);M.gb+=.125*d/1000;
+if(F.lerr&&Math.random()<.7){M.err++;if(!bgEvt)retry(e,'Lambda error');return}
+if(F.thr&&Math.random()<.5){M.thr++;if(!bgEvt)retry(e,'DynamoDB throttled');return}
+M.wcu++;done++;if(bgEvt)return;M.ok++;M.lastWrite=Date.now();db.set(e.id,{id:e.id,o:e.o,d:e.d,p:e.p,st:e.st,ts:Date.now()});
+if(e.st==='Delivered'){M.delivered++;if(e.delay<=15)M.onTime++}};
+ready.forEach(e=>run(e,false));for(let i=0;i<bg;i++)run(null,true);
+const a=durs.length?durs.reduce((x,y)=>x+y,0)/durs.length:0;T.push(done);Du.push(a);if(T.length>60){T.shift();Du.shift()}
+[...db.entries()].forEach(([k,v])=>{if(v.st==='Delivered'&&Date.now()-v.ts>25000)db.delete(k)})}
+function retry(e,why){e.at++;if(e.at>=3){dlq.push(e);log('bad','ERROR '+why+': '+e.id+' moved to dead-letter queue after 3 attempts')}else{e.wait=2**e.at;if(e.at===1)log('warn','WARN '+why+': retrying '+e.id)}queue.push(e)}
+function read(){M.inv++;const rc=Math.ceil(db.size/8);M.rcu+=rc;M.gb+=.125*.03}
+function tick(){tickN++;if(live){pull();ui();draw();return}truth();process();read();ui();draw()}
+
+async function pull(){try{const r=await fetch($('#api').value.replace(/\/$/,'')+'/shipments');const j=await r.json();db=new Map(j.map(x=>[x.shipment_id,{id:x.shipment_id,o:x.origin,d:x.destination,p:+x.progress||0,st:x.status,ts:(x.updated_at||0)*1000}]));M.lastWrite=Math.max(0,...[...db.values()].map(v=>v.ts))||M.lastWrite;$('#apimsg').textContent='Connected: '+db.size+' shipments from your API.'}catch(e){$('#apimsg').textContent='Could not reach the API. Check the URL, that CORS is enabled and that you opened this file from your computer.'}}
+
+function ui(){const v=[...db.values()],tr=v.filter(x=>x.st==='In transit'||x.st==='Created').length,dl=v.filter(x=>x.st==='Delayed').length,fr=Math.round((Date.now()-M.lastWrite)/1000);
+$('#s1').textContent=tr;$('#s2').textContent=dl;$('#s3').textContent=M.delivered||v.filter(x=>x.st==='Delivered').length;$('#s4').textContent=M.delivered?Math.round(100*M.onTime/M.delivered)+'%':'–';
+$('#s5').textContent=fr+' s';$('#s5').className=fr>6?'bad':fr>3?'warn':'good';
+const el=(Date.now()-t0)/1000,cost=(M.inv*.2/1e6+M.gb*.0000166667+M.wcu*.625/1e6+M.rcu*.125/1e6),mo=live?0:cost/Math.max(el,1)*2592000;$('#s6').textContent='$'+mo.toFixed(2);
+$('#m1').textContent=M.inv;$('#m2').textContent=M.err+M.thr;$('#m3').textContent=M.cold;$('#m4').textContent=dlq.length;$('#m4').className=dlq.length?'bad':'';
+const col={'In transit':'info',Created:'info',Delayed:'warn',Delivered:'good'};
+$('#tb').innerHTML=v.sort((a,b)=>(b.st==='Delayed')-(a.st==='Delayed')||b.ts-a.ts).slice(0,10).map(x=>'<tr><td>'+x.id+'</td><td>'+x.o+' to '+x.d+'</td><td><span class="chip" style="color:var(--'+(col[x.st]||'muted')+');border-color:var(--'+(col[x.st]||'line')+')">'+x.st+'</span></td><td><span class="track"><i style="width:'+Math.round(x.p*100)+'%"></i></span> '+Math.round(x.p*100)+'%</td></tr>').join('')||'<tr><td colspan="4" class="muted">Waiting for data…</td></tr>'}
+
+function line(id,s,mx0,fmt){const c=$(id),x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,440,120);
+const L=34,T0=6,w=400,h=92,mx=Math.max(mx0,...s)*1.1;x.font='11px "Source Sans 3",sans-serif';x.fillStyle=g('--muted');x.strokeStyle=g('--line');x.textAlign='right';
+for(let i=0;i<=2;i++){const y=T0+h-h*i/2;x.beginPath();x.moveTo(L,y);x.lineTo(L+w,y);x.stroke();x.fillText(fmt(mx*i/2),L-4,y+4)}
+x.strokeStyle=g('--accent');x.lineWidth=2;x.beginPath();s.forEach((v,i)=>{const px=L+w*i/59,py=T0+h-h*v/mx;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+function draw(){const c=$('#map'),x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();x.setTransform(2,0,0,2,0,0);const W=640,H=320;
+x.fillStyle=g('--bg');x.fillRect(0,0,W,H);const P=h=>[h.x*W,h.y*H],v=[...db.values()];
+x.lineWidth=1;x.strokeStyle=g('--line');v.forEach(s=>{const a=P(hub(s.o)),b=P(hub(s.d));x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()});
+v.forEach(s=>{const a=P(hub(s.o)),b=P(hub(s.d)),px=a[0]+(b[0]-a[0])*s.p,py=a[1]+(b[1]-a[1])*s.p;x.fillStyle=g('--'+({Delayed:'warn',Delivered:'good'}[s.st]||'accent'));x.beginPath();x.arc(px,py,s.st==='Delayed'?6:5,0,7);x.fill()});
+hubs.forEach(h=>{const[px,py]=P(h);x.fillStyle=g('--ink');x.beginPath();x.arc(px,py,6,0,7);x.fill();x.fillStyle=g('--muted');x.font='600 12px "Source Sans 3",sans-serif';x.textAlign='center';x.fillText(h.n,px,py-11)});
+line('#c1',T,10,v=>Math.round(v));line('#c2',Du,100,v=>Math.round(v))}
+
+const POL={
+IngestFunctionRole:[{e:'Allow',a:['dynamodb:PutItem','dynamodb:UpdateItem'],r:['arn:aws:dynamodb:*:*:table/Shipments']},{e:'Allow',a:['logs:CreateLogStream','logs:PutLogEvents'],r:['arn:aws:logs:*:*:log-group:/aws/lambda/*']}],
+QueryFunctionRole:[{e:'Allow',a:['dynamodb:Scan','dynamodb:GetItem'],r:['arn:aws:dynamodb:*:*:table/Shipments']},{e:'Allow',a:['logs:CreateLogStream','logs:PutLogEvents'],r:['arn:aws:logs:*:*:log-group:/aws/lambda/*']}],
+DashboardAnalyst:[{e:'Allow',a:['dynamodb:Scan','dynamodb:GetItem','dynamodb:Query'],r:['arn:aws:dynamodb:*:*:table/Shipments']},{e:'Allow',a:['s3:GetObject'],r:['arn:aws:s3:::logistics-site/*']},{e:'Deny',a:['dynamodb:DeleteItem','iam:*'],r:['*']}]};
+const ACT=['dynamodb:PutItem','dynamodb:Scan','dynamodb:DeleteItem','s3:GetObject','s3:PutObject','logs:PutLogEvents','iam:CreateUser'],RES=['arn:aws:dynamodb:eu-west-1:123456789012:table/Shipments','arn:aws:s3:::logistics-site/index.html','arn:aws:logs:eu-west-1:123456789012:log-group:/aws/lambda/ingest','*'];
+const rx=p=>new RegExp('^'+p.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$');
+function iam(){const r=$('#iamr').value,a=$('#iama').value,x=$('#iamx').value,S=POL[r],hit=s=>s.a.some(p=>rx(p).test(a))&&s.r.some(p=>rx(p).test(x)),den=S.find(s=>s.e==='Deny'&&hit(s)),al=S.find(s=>s.e==='Allow'&&hit(s));
+const e=$('#iamres');e.textContent=den?'Denied: an explicit Deny statement matches, and a Deny always wins.':al?'Allowed: a statement allows this action on this resource.':'Denied: no statement allows it (implicit deny).';e.style.color='var(--'+(!den&&al?'good':'bad')+')';
+$('#iamp').textContent=JSON.stringify({Version:'2012-10-17',Statement:S.map(s=>({Effect:s.e,Action:s.a,Resource:s.r}))},null,1)}
+Object.keys(POL).forEach(k=>$('#iamr').append(new Option(k,k)));ACT.forEach(k=>$('#iama').append(new Option(k,k)));RES.forEach(k=>$('#iamx').append(new Option(k,k)));['#iamr','#iama','#iamx'].forEach(i=>$(i).onchange=iam);iam();
+
+const tg=(id,k,t)=>{F[k]=!F[k];const b=$(id);b.setAttribute('aria-pressed',F[k]);b.textContent=t+': '+(F[k]?'on':'off');log(F[k]?'warn':'good',(F[k]?'FAULT injected: ':'Fault cleared: ')+t)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+if(a==='storm'){tg('#storm','storm','Weather storm');note(F.storm?'A storm is slowing trucks. More shipments turn Delayed, and on-time rate drops.':'Storm over.')}
+else if(a==='lerr'){tg('#lerr','lerr','Lambda errors');note(F.lerr?'The ingest function is failing. Events retry with backoff, then go to the dead-letter queue. Watch data freshness climb.':'Errors cleared. Press “Redrive dead-letter queue” to replay lost events.')}
+else if(a==='thr'){tg('#thr','thr','Throttle DynamoDB');note(F.thr?'DynamoDB is throttling writes. Latency rises and events retry.':'Throttling cleared.')}
+else if(a==='clear'){['storm','lerr','thr'].forEach(k=>{F[k]=false});[['#storm','Weather storm'],['#lerr','Lambda errors'],['#thr','Throttle DynamoDB']].forEach(([i,t])=>{$(i).setAttribute('aria-pressed',false);$(i).textContent=t+': off'});note('All faults cleared.');log('good','All faults cleared')}
+else if(a==='redrive'){const n=dlq.length;dlq.forEach(e=>{e.at=0;e.wait=0;queue.push(e)});dlq=[];note(n?'Replaying '+n+' events from the dead-letter queue.':'The dead-letter queue is empty.');if(n)log('info','Redrive: '+n+' events replayed')}
+else if(a==='live'){if(!$('#api').value.trim()){$('#apimsg').textContent='Paste your ApiUrl first.';return}live=true;$('#apimsg').textContent='Connecting…';db=new Map()}
+else if(a==='sim'){live=false;db=new Map();M.lastWrite=Date.now();$('#apimsg').textContent='Back to the simulation.'}});
+for(let i=0;i<8;i++){const s=newShip();s.p=Math.random()*.8;s.st='In transit';s.cp=Math.floor(s.p*10);ships.push(s);db.set(s.id,{id:s.id,o:s.o,d:s.d,p:s.p,st:s.st,ts:Date.now()})}
+log('info','Pipeline online: API Gateway, Lambda, DynamoDB');setInterval(tick,1000);tick();
+</script>
+</body>
+</html>
